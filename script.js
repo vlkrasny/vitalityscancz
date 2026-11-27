@@ -96,8 +96,9 @@ form?.addEventListener('submit', async event => {
         : 'Poptávku se nepodařilo odeslat. Zkontrolujte údaje a zkuste to prosím později. Vyplněné údaje zůstaly zachované.';
       return;
     }
+    const voucherRequested = planSelect.value === 'VANOCNI-VOUCHER-2026';
     form.reset();
-    status.textContent = 'Děkujeme, vaše poptávka byla odeslána. Ozveme se vám s domluvou termínu. Termín zatím není rezervován.';
+    status.textContent = voucherRequested ? 'Děkujeme, zájem o vánoční voucher byl odeslán. Ozveme se vám s domluvou úhrady a předání. Voucher zatím není zaplacen ani vystaven.' : 'Děkujeme, vaše poptávka byla odeslána. Ozveme se vám s domluvou termínu. Termín zatím není rezervován.';
   } catch (_) {
     status.textContent = 'Odeslání se nepodařilo potvrdit. Zkontrolujte připojení. Vyplněné údaje zůstaly zachované; při opakovaném odeslání může vzniknout duplicitní poptávka.';
   } finally {
@@ -119,4 +120,23 @@ if (reducedMotion || !('IntersectionObserver' in window)) {
     if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
   }), {threshold: .12});
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// Midnight on Christmas Eve in Europe/Prague (CET); fixed 2026 campaign.
+const christmasCountdown = document.querySelector('[data-christmas-countdown]');
+if (christmasCountdown) {
+  const christmasDate = Date.parse('2026-12-24T00:00:00+01:00');
+  let countdownTimer;
+  const updateChristmasCountdown = () => {
+    const remaining = Math.max(0, Math.ceil((christmasDate - Date.now()) / 1000));
+    christmasCountdown.hidden = remaining === 0;
+    document.querySelector('[data-countdown-finished]').hidden = remaining > 0;
+    const values = {days: Math.floor(remaining / 86400), hours: Math.floor(remaining / 3600) % 24, minutes: Math.floor(remaining / 60) % 60, seconds: remaining % 60};
+    for (const [unit, value] of Object.entries(values)) {
+      christmasCountdown.querySelector('[data-count="' + unit + '"]').textContent = String(value).padStart(2, '0');
+    }
+    if (!remaining) window.clearInterval(countdownTimer);
+  };
+  countdownTimer = window.setInterval(updateChristmasCountdown, 1000);
+  updateChristmasCountdown();
 }
